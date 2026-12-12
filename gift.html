@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="写给元英的动态应援贺卡。">
 <meta name="robots" content="noindex,nofollow">
-<title>一封圣诞来信</title>
+<title>元英主题圣诞贺卡</title>
 <style id="card-font">
 /*
 Copyright 2021-2026 LXGW (https://github.com/lxgw/LxgwWenKai), with Reserved Font Name '霞鹜', '霞鶩', '落霞孤鹜', '落霞孤鶩' and 'LXGW'. [ADDITIONAL PERMISSION] The Reserved Font Names '霞鹜', '霞鶩', '落霞孤鹜', '落霞孤鶩' and 'LXGW' may continue to be used in Modified Versions recompiled from the Original Version, without modifications to the font source code; or in Modified Versions subsetted or converted to other formats (e.g., WOFF/WOFF2) solely for web font delivery, provided such Modified Versions are not made available as installable desktop fonts (e.g., on mainstream platforms like Google Fonts, or third-party non-commercial platforms recognized by the author @lxgw; other web font platforms please contact the author @lxgw for confirmation).
@@ -374,12 +374,12 @@ input,textarea { border-color:#d9c7b6;background:#fffaf3 }
   font:400 clamp(21px,2.85vw,34px)/1.46 var(--chinese);letter-spacing:.055em;overflow-wrap:anywhere;
 }
 .spread.current .journal-copy h2,.spread.current .journal-photo-group h2,.spread.current .letter-text h2 {
-  animation:ink-drift .9s .24s cubic-bezier(.19,.64,.35,1) both;
+  animation:ink-drift 1.25s .35s cubic-bezier(.19,.64,.35,1) both;
 }
 .spread.current .journal-copy p,.spread.current .letter-text .message.typing,.spread.current .letter-text .sign:not(:empty) {
-  animation:ink-drift .8s var(--ink-delay,0s) cubic-bezier(.19,.64,.35,1) both;
+  animation:ink-drift 1.15s var(--ink-delay,0s) cubic-bezier(.19,.64,.35,1) both;
 }
-.journal-copy p { --ink-delay:.48s }
+.journal-copy p { --ink-delay:.76s }
 @keyframes ink-drift {
   from { opacity:0;transform:translate(-.65em,.45em) }
   to { opacity:1;transform:translate(0,0) }
@@ -509,6 +509,48 @@ input,textarea { border-color:#d9c7b6;background:#fffaf3 }
   .letter-journal .letter-cookie { width:13%;left:8%;top:45%;bottom:auto }
   .letter-journal .letter-star { width:8%;right:8%;top:52%;bottom:auto }
 }
+
+/* Tuck the cut-paper edge of the portrait under a festive garland. */
+.offer-hair-trim { display:none }
+@media(max-width:720px) {
+  .offer-hair-trim {
+    display:block;position:absolute;z-index:3;pointer-events:none;
+    left:12%;top:-6.5%;width:68%;height:15%;
+    filter:drop-shadow(1px 3px 3px #26081180);
+  }
+  .offer-hair-trim img { position:absolute;display:block;height:auto }
+  .offer-hair-trim .hair-pine-left {
+    width:83%;height:95%;object-fit:contain;left:-2%;top:0;transform:rotate(9deg);
+  }
+  .offer-hair-trim .hair-pine-right {
+    width:76%;height:88%;object-fit:contain;right:-3%;top:3%;transform:scaleX(-1) rotate(9deg);
+  }
+  .offer-hair-trim .hair-ribbon { width:30%;left:38%;top:11%;transform:rotate(-9deg) }
+  .offer-hair-trim .hair-star { width:17%;right:3%;top:5%;transform:rotate(14deg) }
+}
+/* Each print lands in its original place, then the dedication appears. */
+#page-letter.current:not(.letter-arriving) .memo-photo,
+#page-letter.current:not(.letter-arriving) .letter-text h2,
+#page-letter.current:not(.letter-arriving) .trim-clip { opacity:0 }
+#page-letter.letter-arriving .memo-photo {
+  animation:photo-arrives .74s var(--flight-delay) cubic-bezier(.18,.76,.3,1) both;
+}
+.memo-tea { --flight-delay:.08s;--flight-x:-90px;--flight-y:-72px;--flight-tilt:-18deg }
+.memo-dinner { --flight-delay:.54s;--flight-x:0px;--flight-y:-110px;--flight-tilt:10deg }
+.memo-sweet { --flight-delay:1s;--flight-x:95px;--flight-y:-58px;--flight-tilt:22deg }
+#page-letter.letter-arriving .trim-clip { animation:ink-drift .42s 1.12s both }
+#page-letter.letter-arriving .letter-text h2 { animation:ink-drift .96s 1.7s cubic-bezier(.19,.64,.35,1) both }
+#page-letter .message:empty::after { opacity:0 }
+@keyframes photo-arrives {
+  0% { opacity:0;transform:translate(var(--flight-x),var(--flight-y)) rotate(calc(var(--angle) + var(--flight-tilt))) scale(.72) }
+  76% { opacity:1;transform:translate(0,3px) rotate(calc(var(--angle) + 2deg)) scale(1.035) }
+  100% { opacity:1;transform:translate(0,0) rotate(var(--angle)) scale(1) }
+}
+@media(prefers-reduced-motion:reduce) {
+  #page-letter.current:not(.letter-arriving) .memo-photo,
+  #page-letter.current:not(.letter-arriving) .letter-text h2,
+  #page-letter.current:not(.letter-arriving) .trim-clip { opacity:1 }
+}
 </style>
 </head>
 <body>
@@ -621,6 +663,12 @@ input,textarea { border-color:#d9c7b6;background:#fffaf3 }
         <img class="journal-backdrop" src="journal-burgundy.webp" alt="">
         <div class="journal-person">
           <img src="christmas-sweet-cutout.webp" alt="元英举着红蝴蝶结娃娃">
+          <span class="offer-hair-trim" aria-hidden="true">
+            <img class="hair-pine-left" src="christmas-pine.webp" alt="">
+            <img class="hair-pine-right" src="christmas-pine.webp" alt="">
+            <img class="hair-ribbon" src="christmas-ribbon.webp" alt="">
+            <img class="hair-star" src="christmas-star.webp" alt="">
+          </span>
           <span class="nail-tone" style="--nail-x:97.4%;--nail-y:32.6%" aria-hidden="true"></span>
           <span class="necklace-spark" aria-hidden="true"></span>
           <span class="necklace-spark portrait-glint" style="--spark-x:32%;--spark-y:31%;--glint-delay:-1.5s" aria-hidden="true"></span>
@@ -759,6 +807,7 @@ function showPage(name) {
   for (const [key,element] of Object.entries(pages)) {
     const active = key === name;
     element.classList.toggle('current',active);
+    if (!active) element.classList.remove('letter-arriving');
     element.inert = !active;
     element.setAttribute('aria-hidden',String(!active));
   }
@@ -805,9 +854,11 @@ async function writeLetter(copy) {
   } else {
     const chars = characters(copy.message);
     message.classList.add('typing');
+    await wait(2100);
+    if (writing !== version) return;
     for (const char of chars) {
       message.textContent += char;
-      await wait(32);
+      await wait(125);
       if (writing !== version) return;
     }
     message.classList.remove('typing');
@@ -836,7 +887,10 @@ async function advancePage() {
   busy = false;
   if (name) focusPage(name);
   else cover.focus({preventScroll:true});
-  if (copy) writeLetter(copy);
+  if (copy) {
+    pages.letter.classList.add('letter-arriving');
+    writeLetter(copy);
+  }
 }
 
 async function openBook() {
