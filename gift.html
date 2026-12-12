@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="写给元英的动态应援贺卡。">
 <meta name="robots" content="noindex,nofollow">
-<title>元英主题圣诞贺卡</title>
+<title>小圆主题圣诞贺卡</title>
 <style id="card-font">
 /*
 Copyright 2021-2026 LXGW (https://github.com/lxgw/LxgwWenKai), with Reserved Font Name '霞鹜', '霞鶩', '落霞孤鹜', '落霞孤鶩' and 'LXGW'. [ADDITIONAL PERMISSION] The Reserved Font Names '霞鹜', '霞鶩', '落霞孤鹜', '落霞孤鶩' and 'LXGW' may continue to be used in Modified Versions recompiled from the Original Version, without modifications to the font source code; or in Modified Versions subsetted or converted to other formats (e.g., WOFF/WOFF2) solely for web font delivery, provided such Modified Versions are not made available as installable desktop fonts (e.g., on mainstream platforms like Google Fonts, or third-party non-commercial platforms recognized by the author @lxgw; other web font platforms please contact the author @lxgw for confirmation).
@@ -551,6 +551,7 @@ input,textarea { border-color:#d9c7b6;background:#fffaf3 }
   #page-letter.current:not(.letter-arriving) .letter-text h2,
   #page-letter.current:not(.letter-arriving) .trim-clip { opacity:1 }
 }
+.voice-label { display:block;font:11px/1.1 var(--chinese);color:#95656d;letter-spacing:.02em;margin-top:2px }
 </style>
 </head>
 <body>
@@ -758,9 +759,10 @@ input,textarea { border-color:#d9c7b6;background:#fffaf3 }
 <div class="album-tools" aria-label="手账设置">
 
 
-  <button type="button" id="music-toggle">播放音乐</button>
+  <button type="button" id="music-toggle"><span id="sound-toggle-text">播放声音</span><small class="voice-label">AI 韩语配音</small></button>
 </div>
 <audio id="album-music" src="snowlight-music-box.mp3" preload="none" loop hidden></audio>
+<audio id="page-voice" src="voice-invite-ko.mp3" preload="auto" hidden></audio>
 
 </section>
 </main>
@@ -769,6 +771,14 @@ const byId = id => document.getElementById(id);
 const cover = byId('open');
 const music = byId('album-music');
 const musicToggle = byId('music-toggle');
+const soundToggleText = byId('sound-toggle-text');
+const pageVoice = byId('page-voice');
+const voiceSources = {
+  invite:'voice-invite-ko.mp3',
+  offer:'voice-offer-ko.mp3',
+  reach:'voice-reach-ko.mp3',
+  letter:'voice-letter-ko.mp3'
+};
 const overlay = byId('page-turn');
 const message = byId('message');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -878,6 +888,7 @@ async function advancePage() {
   busy = true;
   ++writing;
   const name = order[order.indexOf(page) + 1];
+  cuePageVoice(name);
   const sheet = motion.matches ? null : makeTurnSheet();
   const copy = name === 'letter' ? prepareLetter() : null;
   if (name) showPage(name);
@@ -897,6 +908,7 @@ async function openBook() {
   if (busy || page) return;
   busy = true;
   cover.disabled = true;
+  cuePageVoice('invite');
   if (!motion.matches) {
     cover.classList.add('cover-unsealing');
     await wait(420);
@@ -909,22 +921,49 @@ async function openBook() {
   focusPage('invite');
 }
 
+function updateSoundToggle() {
+  soundToggleText.textContent = music.paused && pageVoice.paused ? '播放声音' : '暂停声音';
+}
+
+function adjustMusicForVoice() {
+  music.volume = !pageVoice.paused && !pageVoice.ended ? .25 : 1;
+  updateSoundToggle();
+}
+
 function playMusic() {
-  music.play().catch(() => {
-    musicToggle.textContent = '播放音乐';
-  });
+  music.play().catch(updateSoundToggle);
 }
 
-function updateMusicToggle() {
-  musicToggle.textContent = music.paused ? '播放音乐' : '暂停音乐';
+function playPageVoice() {
+  pageVoice.play().catch(adjustMusicForVoice);
 }
 
-music.addEventListener('playing',updateMusicToggle);
-music.addEventListener('pause',updateMusicToggle);
+// Start the audio in the click gesture. The clips contain a short lead-in
+// so their speech starts as the corresponding page comes into view.
+function cuePageVoice(name) {
+  pageVoice.pause();
+  pageVoice.dataset.page = name || '';
+  if (name && voiceSources[name]) {
+    pageVoice.src = voiceSources[name];
+    if (musicEnabled) playPageVoice();
+  }
+  adjustMusicForVoice();
+}
+
+for (const event of ['playing','pause','ended','error']) {
+  pageVoice.addEventListener(event,adjustMusicForVoice);
+}
+music.addEventListener('playing',updateSoundToggle);
+music.addEventListener('pause',updateSoundToggle);
 musicToggle.addEventListener('click',() => {
-  musicEnabled = music.paused;
-  if (musicEnabled) playMusic();
-  else music.pause();
+  musicEnabled = music.paused && pageVoice.paused;
+  if (musicEnabled) {
+    playMusic();
+    if (page && pageVoice.dataset.page === page && !pageVoice.ended) playPageVoice();
+  } else {
+    pageVoice.pause();
+    music.pause();
+  }
 });
 
 cover.addEventListener('click',() => {
